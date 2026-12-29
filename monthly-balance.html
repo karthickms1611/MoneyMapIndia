@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Balance Calculator | MoneyMap India</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>MoneyMap India</h1>
+        <p>Manage your money. Plan your future.</p>
+    </header>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="monthly-balance.html" class="active">Monthly Balance</a>
+        <a href="emi-calculator.html">EMI Calculator</a>
+        <a href="prepayment-calculator.html">Home Loan Prepayment</a>
+    </nav>
+
+    <main>
+        <h1>Monthly Balance Calculator</h1>
+
+        <p>Enter your monthly financial details below.</p>
+
+        <label for="salary">Monthly Salary (₹)</label>
+        <input type="number" id="salary" placeholder="Enter salary">
+
+        <br><br>
+
+        <label for="expenses">Monthly Expenses (₹)</label>
+        <input type="number" id="expenses" placeholder="Enter expenses">
+
+        <br><br>
+
+        <label for="emi">Monthly EMI (₹)</label>
+        <input type="number" id="emi" placeholder="Enter EMI">
+
+        <br><br>
+
+        <button onclick="calculateBalance()">Calculate Balance</button>
+        <button onclick="clearBalance()" type="button">Clear</button>
+
+        <h2 id="result" aria-live="polite">Your result will appear here.</h2>
+    </main>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
