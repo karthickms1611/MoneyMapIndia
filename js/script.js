@@ -556,11 +556,38 @@ function clearSavingsGoal() {
             );
         });
 
-        totalsByCategory.forEach((amount, category) => {
-            const item = document.createElement("li");
-            item.textContent = `${category}: ${formatCurrency(amount)}`;
-            categoryBreakdownElement.appendChild(item);
-        });
+                Array.from(totalsByCategory.entries())
+            .sort((first, second) => second[1] - first[1])
+            .forEach(([category, amount]) => {
+                const percentage = total === 0 ? 0 : (amount / total) * 100;
+
+                const item = document.createElement("li");
+                item.className = "category-breakdown-item";
+
+                const label = document.createElement("div");
+                label.className = "category-breakdown-label";
+
+                const categoryName = document.createElement("span");
+                categoryName.textContent = category;
+
+                const amountLabel = document.createElement("span");
+                amountLabel.textContent =
+                    `${formatCurrency(amount)} (${percentage.toFixed(1)}%)`;
+
+                label.append(categoryName, amountLabel);
+
+                const track = document.createElement("div");
+                track.className = "category-bar-track";
+                track.setAttribute("aria-hidden", "true");
+
+                const fill = document.createElement("div");
+                fill.className = "category-bar-fill";
+                fill.style.width = `${percentage}%`;
+
+                track.appendChild(fill);
+                item.append(label, track);
+                categoryBreakdownElement.appendChild(item);
+            });
     }
 
         function renderExpenses() {

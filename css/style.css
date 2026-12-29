@@ -235,9 +235,39 @@ nav a.active {
 }
 
 #categoryBreakdown {
-    display: inline-block;
+    display: block;
+    width: min(100%, 520px);
+    margin: 18px auto 0;
+    padding: 0;
+    list-style: none;
     text-align: left;
-    line-height: 1.6;
+}
+
+.category-breakdown-item {
+    margin: 0 0 16px;
+}
+
+.category-breakdown-label {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-weight: bold;
+}
+
+.category-bar-track {
+    width: 100%;
+    height: 12px;
+    background-color: #e6edf5;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.category-bar-fill {
+    height: 100%;
+    background-color: #16865b;
+    border-radius: inherit;
 }
 
 #summaryMonth {
