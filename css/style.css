@@ -175,3 +175,16 @@ nav a.active {
     outline: 3px solid #f59e0b;
     outline-offset: 3px;
 }
+
+.site-footer {
+    margin-top: 35px;
+    padding: 20px;
+    background-color: #153b64;
+    color: white;
+    text-align: center;
+    font-size: 14px;
+}
+
+.site-footer p {
+    margin: 6px 0;
+}
