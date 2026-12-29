@@ -188,3 +188,15 @@ nav a.active {
 .site-footer p {
     margin: 6px 0;
 }
+
+.about-list {
+    max-width: 780px;
+    margin: 18px auto 24px;
+    padding-left: 28px;
+    text-align: left;
+}
+
+.about-list li {
+    margin-bottom: 8px;
+    line-height: 1.5;
+}
