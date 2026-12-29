@@ -200,3 +200,75 @@ nav a.active {
     margin-bottom: 8px;
     line-height: 1.5;
 }
+/* Spend Analyzer */
+#monthlyBudget {
+    display: block;
+    width: min(100%, 360px);
+    margin: 0 auto 12px;
+}
+
+#expenseForm {
+    max-width: 520px;
+    margin: 0 auto;
+    text-align: left;
+}
+
+#expenseForm label {
+    display: block;
+    width: auto;
+    margin: 14px 0 6px;
+}
+
+#expenseForm input,
+#expenseForm select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccd5e0;
+    border-radius: 6px;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+
+#expenseForm button,
+#saveBudgetButton {
+    margin: 10px 6px 0 0;
+}
+
+#categoryBreakdown {
+    display: inline-block;
+    text-align: left;
+    line-height: 1.6;
+}
+
+
+table {
+    width: 100%;
+    margin-top: 16px;
+    border-collapse: collapse;
+    text-align: left;
+    display: block;
+    overflow-x: auto;
+}
+
+th,
+td {
+    padding: 10px;
+    border-bottom: 1px solid #dbe4ee;
+    white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+    #expenseForm button,
+    #saveBudgetButton {
+        width: 100%;
+        margin: 8px 0 0;
+    }
+
+    th,
+    td {
+        padding: 8px;
+        font-size: 14px;
+    }
+}
+
+

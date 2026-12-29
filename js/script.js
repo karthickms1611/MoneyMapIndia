@@ -371,3 +371,297 @@ function clearSavingsGoal() {
 
     document.getElementById("savingsGoalDetails").innerText = "";
 }
+
+(function setupSpendAnalyzer() {
+    const expenseForm = document.getElementById("expenseForm");
+
+    // Other pages don't have the Spend Analyzer form.
+    if (!expenseForm) {
+        return;
+    }
+
+    const expenseDate = document.getElementById("expenseDate");
+    const expenseDescription = document.getElementById("expenseDescription");
+    const expenseAmount = document.getElementById("expenseAmount");
+    const expenseCategory = document.getElementById("expenseCategory");
+    const expenseList = document.getElementById("expenseList");
+    const expenseMessage = document.getElementById("expenseMessage");
+    const clearButton = document.getElementById("clearExpensesButton");
+    const monthlyBudgetInput = document.getElementById("monthlyBudget");
+    const saveBudgetButton = document.getElementById("saveBudgetButton");
+    const totalSpentElement = document.getElementById("totalSpent");
+    const budgetRemainingElement = document.getElementById("budgetRemaining");
+    const categoryBreakdownElement =
+        document.getElementById("categoryBreakdown");
+
+    const newCategorySection =
+        document.getElementById("newCategorySection");
+    const newCategoryName =
+        document.getElementById("newCategoryName");
+        
+    const addCategoryButton =
+        document.getElementById("addCategoryButton");    
+    if (typeof expenseDate.showPicker === "function") {
+    expenseDate.addEventListener("click", () => {
+        expenseDate.showPicker();
+    });
+    }
+        const spendStorageKey = "moneymap-spend-analyzer";
+    let savedSpendData = {};
+
+    try {
+        savedSpendData = JSON.parse(
+            localStorage.getItem(spendStorageKey) || "{}"
+        );
+    } catch {
+        savedSpendData = {};
+    }
+
+    const expenses = Array.isArray(savedSpendData.expenses)
+        ? savedSpendData.expenses
+        : [];
+
+    let customCategories = Array.isArray(savedSpendData.customCategories)
+    
+        ? savedSpendData.customCategories
+        : [];
+
+        customCategories = customCategories.filter(
+        (category) => typeof category === "string" && category.trim() !== ""
+    );
+
+    const addCategoryOption =
+        expenseCategory.querySelector('option[value="add-category"]');
+
+    customCategories.forEach((category) => {
+        const option = document.createElement("option");
+        option.value = category;
+        option.textContent = category;
+        expenseCategory.insertBefore(option, addCategoryOption);
+    });    
+
+    if (
+        typeof savedSpendData.monthlyBudget === "number" &&
+        Number.isFinite(savedSpendData.monthlyBudget) &&
+        savedSpendData.monthlyBudget >= 0
+    ) {
+        monthlyBudgetInput.value = String(savedSpendData.monthlyBudget);
+    }
+
+    function saveSpendData() {
+        const budgetText = monthlyBudgetInput.value.trim();
+
+        const dataToSave = {
+            expenses: expenses,
+            customCategories: customCategories,
+            monthlyBudget: budgetText === "" ? null : Number(budgetText)
+        };
+
+        try {
+            localStorage.setItem(spendStorageKey, JSON.stringify(dataToSave));
+        } catch {
+            expenseMessage.textContent =
+                "The browser could not save this data.";
+        }
+    }
+
+    function setTodayAsDefaultDate() {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, "0");
+        const day = String(today.getDate()).padStart(2, "0");
+
+        expenseDate.value = `${year}-${month}-${day}`;
+    }
+
+    function formatCurrency(amount) {
+        return new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: "INR",
+            maximumFractionDigits: 2
+        }).format(amount);
+    }
+
+        function renderSummary() {
+        const today = new Date();
+        const currentMonth =
+            `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+
+        const thisMonthExpenses = expenses.filter(
+            (expense) => expense.date.slice(0, 7) === currentMonth
+        );
+
+        const total = thisMonthExpenses.reduce(
+            (sum, expense) => sum + expense.amount,
+            0
+        );
+
+        totalSpentElement.textContent = formatCurrency(total);
+
+        const budgetText = monthlyBudgetInput.value.trim();
+
+        if (budgetText === "") {
+            budgetRemainingElement.textContent = "Enter a budget";
+        } else {
+            budgetRemainingElement.textContent =
+                formatCurrency(Number(budgetText) - total);
+        }
+
+        categoryBreakdownElement.replaceChildren();
+
+        if (thisMonthExpenses.length === 0) {
+            const item = document.createElement("li");
+            item.textContent = "No expenses for this month yet.";
+            categoryBreakdownElement.appendChild(item);
+            return;
+        }
+
+        const totalsByCategory = new Map();
+
+        thisMonthExpenses.forEach((expense) => {
+            const previousTotal = totalsByCategory.get(expense.category) || 0;
+            totalsByCategory.set(
+                expense.category,
+                previousTotal + expense.amount
+            );
+        });
+
+        totalsByCategory.forEach((amount, category) => {
+            const item = document.createElement("li");
+            item.textContent = `${category}: ${formatCurrency(amount)}`;
+            categoryBreakdownElement.appendChild(item);
+        });
+    }
+
+    function renderExpenses() {
+        expenseList.replaceChildren();
+        renderSummary();
+
+        if (expenses.length === 0) {
+            const emptyRow = document.createElement("tr");
+            const emptyCell = document.createElement("td");
+
+            emptyCell.colSpan = 5;
+            emptyCell.textContent = "No expenses added yet.";
+            emptyRow.appendChild(emptyCell);
+            expenseList.appendChild(emptyRow);
+            return;
+        }
+
+        expenses.forEach((expense, index) => {
+            const row = document.createElement("tr");
+
+            [expense.date, expense.description, expense.category,
+                formatCurrency(expense.amount)].forEach((value) => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            const actionCell = document.createElement("td");
+            const deleteButton = document.createElement("button");
+
+            deleteButton.type = "button";
+            deleteButton.textContent = "Delete";
+            deleteButton.addEventListener("click", () => {
+                expenses.splice(index, 1);
+                saveSpendData();
+                renderExpenses();
+            });
+
+            actionCell.appendChild(deleteButton);
+            row.appendChild(actionCell);
+            expenseList.appendChild(row);
+        });
+    }
+
+    expenseForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        if (expenseCategory.value === "add-category") {
+            newCategorySection.hidden = false;
+            expenseMessage.textContent =
+                "Enter the category name and click Add Category first.";
+            newCategoryName.focus();
+            return;
+        }
+
+        expenses.push({
+            date: expenseDate.value,
+            description: expenseDescription.value.trim(),
+            amount: Number(expenseAmount.value),
+            category: expenseCategory.value
+        });
+        saveSpendData();
+        renderExpenses();
+        expenseForm.reset();
+
+        setTodayAsDefaultDate();
+        expenseMessage.textContent = "Expense added.";
+    });
+
+    clearButton.addEventListener("click", () => {
+        expenses.length = 0;
+        saveSpendData();
+        renderExpenses();
+        expenseMessage.textContent = "Expenses cleared.";
+    });
+        saveBudgetButton.addEventListener("click", () => {
+        const budgetText = monthlyBudgetInput.value.trim();
+        const budget = Number(budgetText);
+
+        if (budgetText === "" || !Number.isFinite(budget) || budget < 0) {
+            expenseMessage.textContent = "Please enter a valid monthly budget.";
+            return;
+        }
+        saveSpendData();
+        renderSummary();
+        expenseMessage.textContent = "Budget applied to the summary.";
+    });
+        expenseCategory.addEventListener("change", () => {
+        const addingCategory = expenseCategory.value === "add-category";
+        newCategorySection.hidden = !addingCategory;
+
+        if (addingCategory) {
+            expenseMessage.textContent = "Enter the new category name below.";
+            newCategoryName.focus();
+        }
+    });
+        addCategoryButton.addEventListener("click", () => {
+        const categoryName = newCategoryName.value.trim();
+
+        if (categoryName === "") {
+            expenseMessage.textContent = "Enter a category name first.";
+            newCategoryName.focus();
+            return;
+        }
+
+        const alreadyExists = Array.from(expenseCategory.options).some(
+            (option) =>
+                option.value.toLowerCase() === categoryName.toLowerCase()
+        );
+
+        if (alreadyExists) {
+            expenseMessage.textContent = "That category already exists.";
+            newCategoryName.focus();
+            return;
+        }
+
+        const option = document.createElement("option");
+        option.value = categoryName;
+        option.textContent = categoryName;
+
+        const addCategoryOption =
+            expenseCategory.querySelector('option[value="add-category"]');
+        expenseCategory.insertBefore(option, addCategoryOption);
+        customCategories.push(categoryName);
+        saveSpendData();
+        expenseCategory.value = categoryName;
+        newCategoryName.value = "";
+        newCategorySection.hidden = true;
+        expenseMessage.textContent =
+            "Category added. Now enter the description and amount, then click Add Expense.";
+    });
+    setTodayAsDefaultDate();
+    renderExpenses();
+})();

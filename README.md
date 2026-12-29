@@ -1,6 +1,6 @@
 # MoneyMap India
 
-A beginner-friendly finance website with calculators for monthly balance, EMI, and home loan prepayment.
+A beginner-friendly finance website with calculators and a spend analyzer for tracking expenses against a monthly budget.
 
 ## Pages
 
@@ -8,6 +8,9 @@ A beginner-friendly finance website with calculators for monthly balance, EMI, a
 - `monthly-balance.html` — monthly income, expenses, and EMI balance
 - `emi-calculator.html` — estimated monthly loan EMI
 - `prepayment-calculator.html` — estimated time and interest saved with extra monthly payments
+- `savings-goal.html` — estimated time to reach a savings target
+- `spend-analyzer.html` — expense tracking, category totals, and monthly budget
+- `about.html` — information about the calculators and their estimates
 
 ## Project folders
 
@@ -18,6 +21,8 @@ A beginner-friendly finance website with calculators for monthly balance, EMI, a
 ## Open the website
 
 Open `index.html` in a browser. The site uses plain HTML, CSS, and JavaScript and needs no build step.
+
+Spend Analyzer data is saved in this browser on this device; it is not stored in GitHub.
 
 ## Run the calculation reference tests
 

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spend Analyzer | MoneyMap India</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+    <h1>MoneyMap India</h1>
+    <p>Manage your money. Plan your future.</p>
+</header>
+
+<nav>
+    <a href="index.html">Home</a>
+    <a href="monthly-balance.html">Monthly Balance</a>
+    <a href="emi-calculator.html">EMI Calculator</a>
+    <a href="prepayment-calculator.html">Home Loan Prepayment</a>
+    <a href="savings-goal.html">Savings Goal</a>
+    <a href="spend-analyzer.html" class="active" aria-current="page">Spend Analyzer</a>
+    <a href="about.html">About</a>
+</nav>
+
+<main>
+    <h1>Spend Analyzer</h1>
+    <p>Track your expenses by category and compare them with your monthly budget.</p>
+
+    <section aria-labelledby="budgetHeading">
+        <h2 id="budgetHeading">Monthly Budget</h2>
+
+        <label for="monthlyBudget">Budget amount (₹)</label>
+        <input
+            type="number"
+            id="monthlyBudget"
+            min="0"
+            step="0.01"
+            placeholder="Enter your monthly budget"
+        >
+
+        <button type="button" id="saveBudgetButton">Save Budget</button>
+    </section>
+
+    <section aria-labelledby="addExpenseHeading">
+        <h2 id="addExpenseHeading">Add an Expense</h2>
+
+        <form id="expenseForm">
+            <label for="expenseDate">Date</label>
+            <input type="date" id="expenseDate" required>
+            <label for="expenseCategory">Category</label>
+            <select id="expenseCategory" required>
+                <option value="">Choose a category</option>
+                <option>Food</option>
+                <option>Transport</option>
+                <option>Rent</option>
+                <option>EMI</option>
+                <option>Bills</option>
+                <option>Shopping</option>
+                <option>Health</option>
+                <option>Entertainment</option>
+                <option>Education</option>
+                <option>Other</option>
+                <option value="add-category">Add a category…</option>
+            </select>
+
+            <div id="newCategorySection" hidden>
+                <label for="newCategoryName">New category name</label>
+                <input
+                    type="text"
+                    id="newCategoryName"
+                    maxlength="30"
+                    placeholder="Enter a category name"
+                >
+                <button type="button" id="addCategoryButton">Add Category</button>
+            </div>
+            <label for="expenseDescription">Description</label>
+            <input
+                type="text"
+                id="expenseDescription"
+                maxlength="60"
+                placeholder="For example, groceries"
+                required
+            >
+
+            <label for="expenseAmount">Amount (₹)</label>
+            <input
+                type="number"
+                id="expenseAmount"
+                min="0.01"
+                step="0.01"
+                placeholder="Enter amount"
+                required
+            >
+
+            
+
+            <button type="submit">Add Expense</button>
+            <button type="button" id="clearExpensesButton">Clear All Expenses</button>
+
+            <p id="expenseMessage" aria-live="polite"></p>
+        </form>
+    </section>
+
+    <section aria-labelledby="summaryHeading">
+        <h2 id="summaryHeading">Monthly Summary</h2>
+        <p>Total spent: <strong id="totalSpent">₹0.00</strong></p>
+        <p>Budget remaining: <strong id="budgetRemaining">₹0.00</strong></p>
+    </section>
+
+    <section aria-labelledby="breakdownHeading">
+        <h2 id="breakdownHeading">Spending by Category</h2>
+        <ul id="categoryBreakdown">
+            <li>Your category totals will appear here.</li>
+        </ul>
+    </section>
+
+    <section aria-labelledby="expenseListHeading">
+        <h2 id="expenseListHeading">Expense List</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Description</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Amount</th>
+                    <th scope="col">Action</th>
+                </tr>
+            </thead>
+            <tbody id="expenseList">
+                <tr id="emptyExpenseRow">
+                    <td colspan="5">No expenses added yet.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <p><strong>MoneyMap India</strong></p>
+    <p>Spend Analyzer totals are based on the expenses you enter.</p>
+</footer>
+
+<script src="js/script.js"></script>
+</body>
+</html>
