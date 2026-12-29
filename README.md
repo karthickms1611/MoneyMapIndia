@@ -9,7 +9,7 @@ A beginner-friendly finance website with calculators and a spend analyzer for tr
 - `emi-calculator.html` — estimated monthly loan EMI
 - `prepayment-calculator.html` — estimated time and interest saved with extra monthly payments
 - `savings-goal.html` — estimated time to reach a savings target
-- `spend-analyzer.html` — expense tracking, category totals, and monthly budget
+- `spend-analyzer.html` — tracks expenses by category, compares monthly budgets, and lets you review past months
 - `about.html` — information about the calculators and their estimates
 
 ## Project folders

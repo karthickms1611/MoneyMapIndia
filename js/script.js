@@ -388,6 +388,7 @@ function clearSavingsGoal() {
     const expenseMessage = document.getElementById("expenseMessage");
     const clearButton = document.getElementById("clearExpensesButton");
     const monthlyBudgetInput = document.getElementById("monthlyBudget");
+    const summaryMonthInput = document.getElementById("summaryMonth");
     const saveBudgetButton = document.getElementById("saveBudgetButton");
     const totalSpentElement = document.getElementById("totalSpent");
     const budgetRemainingElement = document.getElementById("budgetRemaining");
@@ -406,6 +407,12 @@ function clearSavingsGoal() {
         expenseDate.showPicker();
     });
     }
+
+        if (typeof summaryMonthInput.showPicker === "function") {
+        summaryMonthInput.addEventListener("click", () => {
+            summaryMonthInput.showPicker();
+        });
+    }
         const spendStorageKey = "moneymap-spend-analyzer";
     let savedSpendData = {};
 
@@ -422,11 +429,10 @@ function clearSavingsGoal() {
         : [];
 
     let customCategories = Array.isArray(savedSpendData.customCategories)
-    
         ? savedSpendData.customCategories
         : [];
 
-        customCategories = customCategories.filter(
+    customCategories = customCategories.filter(
         (category) => typeof category === "string" && category.trim() !== ""
     );
 
@@ -438,23 +444,49 @@ function clearSavingsGoal() {
         option.value = category;
         option.textContent = category;
         expenseCategory.insertBefore(option, addCategoryOption);
-    });    
+    });
 
+    const monthlyBudgets =
+        savedSpendData.monthlyBudgets &&
+        typeof savedSpendData.monthlyBudgets === "object" &&
+        !Array.isArray(savedSpendData.monthlyBudgets)
+            ? savedSpendData.monthlyBudgets
+            : {};
+
+    function getCurrentMonthKey() {
+        const today = new Date();
+        const month = String(today.getMonth() + 1).padStart(2, "0");
+        return `${today.getFullYear()}-${month}`;
+    }
+
+    const currentMonthKey = getCurrentMonthKey();
+    summaryMonthInput.value = currentMonthKey;
+
+    // Keep the existing budget assigned to the current month.
     if (
         typeof savedSpendData.monthlyBudget === "number" &&
         Number.isFinite(savedSpendData.monthlyBudget) &&
-        savedSpendData.monthlyBudget >= 0
+        !Object.prototype.hasOwnProperty.call(monthlyBudgets, currentMonthKey)
     ) {
-        monthlyBudgetInput.value = String(savedSpendData.monthlyBudget);
+        monthlyBudgets[currentMonthKey] = savedSpendData.monthlyBudget;
     }
 
-    function saveSpendData() {
-        const budgetText = monthlyBudgetInput.value.trim();
+    function loadBudgetForSelectedMonth() {
+        const budget = monthlyBudgets[summaryMonthInput.value];
 
+        monthlyBudgetInput.value =
+            typeof budget === "number" && Number.isFinite(budget)
+                ? String(budget)
+                : "";
+    }
+
+    loadBudgetForSelectedMonth();
+
+    function saveSpendData() {
         const dataToSave = {
             expenses: expenses,
             customCategories: customCategories,
-            monthlyBudget: budgetText === "" ? null : Number(budgetText)
+            monthlyBudgets: monthlyBudgets
         };
 
         try {
@@ -482,16 +514,14 @@ function clearSavingsGoal() {
         }).format(amount);
     }
 
-        function renderSummary() {
-        const today = new Date();
-        const currentMonth =
-            `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+            function renderSummary() {
+        const selectedMonth = summaryMonthInput.value;
 
-        const thisMonthExpenses = expenses.filter(
-            (expense) => expense.date.slice(0, 7) === currentMonth
+        const selectedMonthExpenses = expenses.filter(
+            (expense) => expense.date.slice(0, 7) === selectedMonth
         );
 
-        const total = thisMonthExpenses.reduce(
+        const total = selectedMonthExpenses.reduce(
             (sum, expense) => sum + expense.amount,
             0
         );
@@ -509,7 +539,7 @@ function clearSavingsGoal() {
 
         categoryBreakdownElement.replaceChildren();
 
-        if (thisMonthExpenses.length === 0) {
+        if (selectedMonthExpenses.length === 0) {
             const item = document.createElement("li");
             item.textContent = "No expenses for this month yet.";
             categoryBreakdownElement.appendChild(item);
@@ -518,7 +548,7 @@ function clearSavingsGoal() {
 
         const totalsByCategory = new Map();
 
-        thisMonthExpenses.forEach((expense) => {
+        selectedMonthExpenses.forEach((expense) => {
             const previousTotal = totalsByCategory.get(expense.category) || 0;
             totalsByCategory.set(
                 expense.category,
@@ -533,22 +563,29 @@ function clearSavingsGoal() {
         });
     }
 
-    function renderExpenses() {
+        function renderExpenses() {
         expenseList.replaceChildren();
         renderSummary();
 
-        if (expenses.length === 0) {
+        const selectedExpenses = expenses
+            .map((expense, index) => ({ expense, index }))
+            .filter(
+                ({ expense }) =>
+                    expense.date.slice(0, 7) === summaryMonthInput.value
+            );
+
+        if (selectedExpenses.length === 0) {
             const emptyRow = document.createElement("tr");
             const emptyCell = document.createElement("td");
 
             emptyCell.colSpan = 5;
-            emptyCell.textContent = "No expenses added yet.";
+            emptyCell.textContent = "No expenses for this month yet.";
             emptyRow.appendChild(emptyCell);
             expenseList.appendChild(emptyRow);
             return;
         }
 
-        expenses.forEach((expense, index) => {
+        selectedExpenses.forEach(({ expense, index }) => {
             const row = document.createElement("tr");
 
             [expense.date, expense.description, expense.category,
@@ -592,6 +629,8 @@ function clearSavingsGoal() {
             amount: Number(expenseAmount.value),
             category: expenseCategory.value
         });
+        summaryMonthInput.value = expenseDate.value.slice(0, 7);
+        loadBudgetForSelectedMonth();
         saveSpendData();
         renderExpenses();
         expenseForm.reset();
@@ -614,9 +653,14 @@ function clearSavingsGoal() {
             expenseMessage.textContent = "Please enter a valid monthly budget.";
             return;
         }
+        monthlyBudgets[summaryMonthInput.value] = budget;
         saveSpendData();
         renderSummary();
         expenseMessage.textContent = "Budget applied to the summary.";
+    });
+        summaryMonthInput.addEventListener("change", () => {
+        loadBudgetForSelectedMonth();
+        renderExpenses();
     });
         expenseCategory.addEventListener("change", () => {
         const addingCategory = expenseCategory.value === "add-category";

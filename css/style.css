@@ -240,6 +240,12 @@ nav a.active {
     line-height: 1.6;
 }
 
+#summaryMonth {
+    display: block;
+    width: min(100%, 360px);
+    margin: 0 auto 18px;
+}
+
 
 table {
     width: 100%;
