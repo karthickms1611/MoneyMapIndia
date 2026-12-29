@@ -387,6 +387,7 @@ function clearSavingsGoal() {
     const expenseList = document.getElementById("expenseList");
     const expenseMessage = document.getElementById("expenseMessage");
     const clearButton = document.getElementById("clearExpensesButton");
+    const exportButton = document.getElementById("exportExpensesButton");
     const monthlyBudgetInput = document.getElementById("monthlyBudget");
     const summaryMonthInput = document.getElementById("summaryMonth");
     const saveBudgetButton = document.getElementById("saveBudgetButton");
@@ -672,7 +673,53 @@ function clearSavingsGoal() {
         renderExpenses();
         expenseMessage.textContent = "Expenses cleared.";
     });
-        saveBudgetButton.addEventListener("click", () => {
+        exportButton.addEventListener("click", () => {
+        if (expenses.length === 0) {
+            expenseMessage.textContent = "There are no expenses to export.";
+            return;
+        }
+
+        const rows = [
+            ["Date", "Description", "Category", "Amount (INR)"],
+            ...expenses.map((expense) => [
+                expense.date,
+                expense.description,
+                expense.category,
+                Number(expense.amount).toFixed(2)
+            ])
+        ];
+
+        function escapeCsvField(value) {
+            let text = String(value);
+
+            if (/^[=+\-@]/.test(text)) {
+                text = "'" + text;
+            }
+
+            return `"${text.replace(/"/g, '""')}"`;
+        }
+
+        const csv = rows
+            .map((row) => row.map(escapeCsvField).join(","))
+            .join("\r\n");
+
+        const blob = new Blob(["\uFEFF", csv], {
+            type: "text/csv;charset=utf-8"
+        });
+
+        const downloadUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.download = "moneymap-expenses-all-months.csv";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+        expenseMessage.textContent = "Expenses downloaded as a CSV file.";
+    });
+
+    saveBudgetButton.addEventListener("click", () => {
         const budgetText = monthlyBudgetInput.value.trim();
         const budget = Number(budgetText);
 
