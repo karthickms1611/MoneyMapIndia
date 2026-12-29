@@ -284,3 +284,90 @@ function clearPrepayment() {
 
     document.getElementById("prepaymentDetails").innerText = "";
 }
+function calculateSavingsGoal() {
+    const resultElement = document.getElementById("savingsGoalResult");
+    const detailsElement = document.getElementById("savingsGoalDetails");
+
+    const targetInput = document.getElementById("targetAmount").value;
+    const currentInput = document.getElementById("currentSavings").value;
+    const monthlyInput = document.getElementById("monthlyContribution").value;
+
+    if (
+        targetInput.trim() === "" ||
+        currentInput.trim() === "" ||
+        monthlyInput.trim() === ""
+    ) {
+        resultElement.innerText = "Please enter all savings details.";
+        detailsElement.innerText = "";
+        return;
+    }
+
+    const target = Number(targetInput);
+    const current = Number(currentInput);
+    const monthly = Number(monthlyInput);
+
+    if (
+        !Number.isFinite(target) ||
+        !Number.isFinite(current) ||
+        !Number.isFinite(monthly) ||
+        target <= 0 ||
+        current < 0 ||
+        monthly <= 0
+    ) {
+        resultElement.innerText = "Please enter valid savings details.";
+        detailsElement.innerText = "";
+        return;
+    }
+
+    if (current >= target) {
+        resultElement.innerText = "You have already reached your savings goal.";
+        detailsElement.innerText = "";
+        return;
+    }
+
+    const amountRemaining = target - current;
+    const months = Math.ceil(amountRemaining / monthly);
+
+    let duration;
+
+    if (months < 12) {
+        duration = months + (months === 1 ? " month" : " months");
+    } else {
+        const years = Math.floor(months / 12);
+        const remainingMonths = months % 12;
+
+        duration = years + (years === 1 ? " year" : " years");
+
+        if (remainingMonths > 0) {
+            duration += " and " + remainingMonths +
+                (remainingMonths === 1 ? " month" : " months");
+        }
+    }
+
+    const formatCurrency = (amount) =>
+        new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: "INR",
+            maximumFractionDigits: 2
+        }).format(amount);
+
+    resultElement.innerText =
+        "Estimated time to reach your goal: " + duration + ".";
+
+    detailsElement.innerText =
+        "Amount still needed: " + formatCurrency(amountRemaining) +
+        " | Monthly contribution: " + formatCurrency(monthly) +
+        " | No interest or investment returns included.";
+}
+
+
+function clearSavingsGoal() {
+    document.getElementById("targetAmount").value = "";
+    document.getElementById("currentSavings").value = "";
+    document.getElementById("monthlyContribution").value = "";
+
+    document.getElementById("savingsGoalResult").innerText =
+        "Your savings goal estimate will appear here.";
+
+    document.getElementById("savingsGoalDetails").innerText = "";
+}

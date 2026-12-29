@@ -84,7 +84,8 @@ button:hover {
 /* Calculator result */
 #result,
 #prepaymentResult,
-#emiResult {
+#emiResult,
+#savingsGoalResult {
     margin-top: 25px;
     color: #64748b;
     font-size: 22px;

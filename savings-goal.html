@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Savings Goal Calculator | MoneyMap India</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>MoneyMap India</h1>
+        <p>Manage your money. Plan your future.</p>
+    </header>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="monthly-balance.html">Monthly Balance</a>
+        <a href="emi-calculator.html">EMI Calculator</a>
+        <a href="prepayment-calculator.html">Home Loan Prepayment</a>
+        <a href="savings-goal.html" class="active">Savings Goal</a>
+    </nav>
+
+    <main>
+        <h1>Savings Goal Calculator</h1>
+
+        <p>Estimate how long it may take to reach your savings target.</p>
+
+        <label for="targetAmount">Savings Goal (₹)</label>
+        <input
+            type="number"
+            id="targetAmount"
+            placeholder="Enter your target amount"
+        >
+
+        <br><br>
+
+        <label for="currentSavings">Current Savings (₹)</label>
+        <input
+            type="number"
+            id="currentSavings"
+            placeholder="Enter current savings"
+        >
+
+        <br><br>
+
+        <label for="monthlyContribution">Monthly Contribution (₹)</label>
+        <input
+            type="number"
+            id="monthlyContribution"
+            placeholder="Enter monthly amount"
+        >
+
+        <br><br>
+
+        <button onclick="calculateSavingsGoal()">Calculate Time</button>
+        <button onclick="clearSavingsGoal()" type="button">Clear</button>
+
+        <h2 id="savingsGoalResult" aria-live="polite">
+            Your savings goal estimate will appear here.
+        </h2>
+
+        <p id="savingsGoalDetails" aria-live="polite"></p>
+    </main>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
