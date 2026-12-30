@@ -40,6 +40,7 @@
         >
 
         <button type="button" id="saveBudgetButton">Save Budget</button>
+        <p id="budgetMessage" aria-live="polite"></p>
     </section>
 
     <section aria-labelledby="addExpenseHeading">
@@ -74,6 +75,7 @@
                 >
                 <button type="button" id="addCategoryButton">Add Category</button>
             </div>
+            <p id="categoryMessage" aria-live="polite"></p>
             <label for="expenseDescription">Description</label>
             <input
                 type="text"
@@ -92,33 +94,45 @@
                 placeholder="Enter amount"
                 required
             >
-
-            
-
-            <button type="submit">Add Expense</button>
-            <button type="button" id="clearExpensesButton">Clear All Expenses</button>
-            <button type="button" id="exportExpensesButton">Download CSV</button>
-
+            <button type="submit" id="saveExpenseButton">Add Expense</button>
+            <button type="button" id="cancelEditButton" hidden>Cancel Edit</button>         
             <p id="expenseMessage" aria-live="polite"></p>
         </form>
     </section>
-
-    <section aria-labelledby="summaryHeading">
+        <div class="spend-view-buttons" aria-label="Choose a Spend Analyzer view">
+        <button type="button" data-spend-view="monthlySummaryPanel">
+            Monthly Summary
+        </button>
+        <button type="button" data-spend-view="categoryBreakdownPanel">
+            Spending by Category
+        </button>
+        <button type="button" data-spend-view="expenseListPanel">
+            Expense List
+        </button>
+        <button type="button" data-spend-view="customReportPanel">
+            Date Range Report
+        </button>
+        </div>
+    <section id="monthlySummaryPanel" aria-labelledby="summaryHeading">
         <label for="summaryMonth">Month to review</label>
         <input type="month" id="summaryMonth">
+        <button type="button" id="exportMonthlyReportButton">
+        Download Monthly Report
+        </button>
+        <p id="monthlyReportMessage" class="report-message" aria-live="polite"></p>
         <h2 id="summaryHeading">Monthly Summary</h2>
         <p>Total spent: <strong id="totalSpent">₹0.00</strong></p>
         <p>Budget remaining: <strong id="budgetRemaining">₹0.00</strong></p>
     </section>
 
-    <section aria-labelledby="breakdownHeading">
+    <section id="categoryBreakdownPanel" aria-labelledby="breakdownHeading" hidden>
         <h2 id="breakdownHeading">Spending by Category</h2>
         <ul id="categoryBreakdown">
             <li>Your category totals will appear here.</li>
         </ul>
     </section>
 
-    <section aria-labelledby="expenseListHeading">
+    <section id="expenseListPanel" aria-labelledby="expenseListHeading" hidden>
         <h2 id="expenseListHeading">Expense List</h2>
 
         <table>
@@ -137,7 +151,38 @@
                 </tr>
             </tbody>
         </table>
+        <p id="deleteExpenseMessage" aria-live="polite"></p>
+        <p id="clearExpensesMessage" aria-live="polite"></p>
+        <button type="button" id="clearExpensesButton">Clear All Expenses</button>
+        <button type="button" id="exportExpensesButton">Download CSV</button>
+        <p id="csvExportMessage" class="report-message" aria-live="polite"></p>
     </section>
+        <section id="customReportPanel" class="custom-report" aria-labelledby="customReportHeading" hidden>
+        <h2 id="customReportHeading">Report for a Date Range</h2>
+        <p>Choose a start and end date for your report.</p>
+
+        <label for="customReportStart">Start date</label>
+        <input type="date" id="customReportStart">
+
+        <label for="customReportEnd">End date</label>
+        <input type="date" id="customReportEnd">
+
+        <button type="button" id="exportCustomReportButton">
+            Download Date Range Report
+        </button>
+        <p id="customReportMessage" class="report-message" aria-live="polite"></p>
+    </section>
+    <dialog id="deleteExpenseDialog" aria-labelledby="deleteExpenseDialogTitle">
+    <h2 id="deleteExpenseDialogTitle">
+    Please confirm that you want to delete this expense?
+    </h2>
+    <p id="deleteExpenseDialogMessage"></p>
+
+    <div class="dialog-actions">
+        <button type="button" id="cancelDeleteButton">No</button>
+        <button type="button" id="confirmDeleteButton">Yes</button>
+    </div>
+    </dialog>
 </main>
 
 <footer class="site-footer">

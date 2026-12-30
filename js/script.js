@@ -386,11 +386,53 @@ function clearSavingsGoal() {
     const expenseCategory = document.getElementById("expenseCategory");
     const expenseList = document.getElementById("expenseList");
     const expenseMessage = document.getElementById("expenseMessage");
+    const saveExpenseButton =
+    document.getElementById("saveExpenseButton");
+    const cancelEditButton =
+    document.getElementById("cancelEditButton");
+    const deleteExpenseMessage =
+    document.getElementById("deleteExpenseMessage");
+    const deleteExpenseDialog =
+    document.getElementById("deleteExpenseDialog");
+    const deleteExpenseDialogMessage =
+    document.getElementById("deleteExpenseDialogMessage");
+    const cancelDeleteButton =
+    document.getElementById("cancelDeleteButton");
+    const confirmDeleteButton =
+    document.getElementById("confirmDeleteButton");
     const clearButton = document.getElementById("clearExpensesButton");
     const exportButton = document.getElementById("exportExpensesButton");
+    const csvExportMessage =
+    document.getElementById("csvExportMessage");
+    const monthlyReportButton =
+    document.getElementById("exportMonthlyReportButton");
+    const monthlyReportMessage =
+    document.getElementById("monthlyReportMessage");
+    const customReportStartInput =
+    document.getElementById("customReportStart");
+    const customReportEndInput =
+    document.getElementById("customReportEnd");
+    const customReportButton =
+    document.getElementById("exportCustomReportButton");
+    const customReportMessage =
+    document.getElementById("customReportMessage");
+    function showStatus(messageElement, text, type = "info") {
+    messageElement.textContent = text;
+    messageElement.classList.remove("message-success", "message-info");
+
+        if (text !== "") {
+            messageElement.classList.add(
+                type === "success" ? "message-success" : "message-info"
+            );
+        }
+    }
+    const clearExpensesMessage =
+    document.getElementById("clearExpensesMessage");
     const monthlyBudgetInput = document.getElementById("monthlyBudget");
     const summaryMonthInput = document.getElementById("summaryMonth");
     const saveBudgetButton = document.getElementById("saveBudgetButton");
+    const budgetMessage = document.getElementById("budgetMessage");
+    const categoryMessage = document.getElementById("categoryMessage");
     const totalSpentElement = document.getElementById("totalSpent");
     const budgetRemainingElement = document.getElementById("budgetRemaining");
     const categoryBreakdownElement =
@@ -402,7 +444,43 @@ function clearSavingsGoal() {
         document.getElementById("newCategoryName");
         
     const addCategoryButton =
-        document.getElementById("addCategoryButton");    
+        document.getElementById("addCategoryButton");
+    
+        const spendViewButtons =
+        document.querySelectorAll("[data-spend-view]");
+
+    const spendViewPanelIds = [
+        "monthlySummaryPanel",
+        "categoryBreakdownPanel",
+        "expenseListPanel",
+        "customReportPanel"
+    ];
+
+    function showSpendView(selectedPanelId) {
+        spendViewPanelIds.forEach((panelId) => {
+            const panel = document.getElementById(panelId);
+
+            if (panel) {
+                panel.hidden = panelId !== selectedPanelId;
+            }
+        });
+
+        spendViewButtons.forEach((button) => {
+            const isSelected =
+                button.dataset.spendView === selectedPanelId;
+
+            button.setAttribute("aria-pressed", String(isSelected));
+        });
+    }
+
+    spendViewButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            showSpendView(button.dataset.spendView);
+        });
+    });
+
+    showSpendView("monthlySummaryPanel");    
+        
     if (typeof expenseDate.showPicker === "function") {
     expenseDate.addEventListener("click", () => {
         expenseDate.showPicker();
@@ -428,6 +506,9 @@ function clearSavingsGoal() {
     const expenses = Array.isArray(savedSpendData.expenses)
         ? savedSpendData.expenses
         : [];
+
+    let editingExpenseIndex = null; 
+    let expenseIndexToDelete = null;   
 
     let customCategories = Array.isArray(savedSpendData.customCategories)
         ? savedSpendData.customCategories
@@ -493,8 +574,7 @@ function clearSavingsGoal() {
         try {
             localStorage.setItem(spendStorageKey, JSON.stringify(dataToSave));
         } catch {
-            expenseMessage.textContent =
-                "The browser could not save this data.";
+            showStatus(expenseMessage, "The browser could not save this data.", "info");
         }
     }
 
@@ -624,60 +704,163 @@ function clearSavingsGoal() {
             });
 
             const actionCell = document.createElement("td");
-            const deleteButton = document.createElement("button");
 
-            deleteButton.type = "button";
-            deleteButton.textContent = "Delete";
-            deleteButton.addEventListener("click", () => {
-                expenses.splice(index, 1);
-                saveSpendData();
-                renderExpenses();
+const editButton = document.createElement("button");
+editButton.type = "button";
+editButton.className = "expense-action-button";
+editButton.textContent = "✏️";
+editButton.title = "Edit expense";
+editButton.setAttribute(
+    "aria-label",
+    `Edit expense: ${expense.description}`
+);
+
+editButton.addEventListener("click", () => {
+    editingExpenseIndex = index;
+    expenseDate.value = expense.date;
+    expenseDescription.value = expense.description;
+    expenseAmount.value = expense.amount;
+    expenseCategory.value = expense.category;
+
+    saveExpenseButton.textContent = "Save Changes";
+    cancelEditButton.hidden = false;
+
+    showStatus(
+        expenseMessage,
+        "Editing this expense. Change the fields above, then click Save Changes.",
+        "info"
+    );
+
+    document.getElementById("addExpenseHeading").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+});
+
+const deleteButton = document.createElement("button");
+deleteButton.type = "button";
+deleteButton.className = "expense-action-button";
+deleteButton.textContent = "🗑️";
+deleteButton.title = "Delete expense";
+deleteButton.setAttribute(
+    "aria-label",
+    `Delete expense: ${expense.description}`
+);
+
+deleteButton.addEventListener("click", () => {
+    expenseIndexToDelete = index;
+    deleteExpenseDialogMessage.textContent =
+        `${expense.description} — ${formatCurrency(expense.amount)}`;
+    deleteExpenseDialog.showModal();
+});
+
+        actionCell.append(editButton, deleteButton);
+        row.appendChild(actionCell);
+        expenseList.appendChild(row);
             });
+    }
+    cancelDeleteButton.addEventListener("click", () => {
+    expenseIndexToDelete = null;
+    deleteExpenseDialog.close();
+});
 
-            actionCell.appendChild(deleteButton);
-            row.appendChild(actionCell);
-            expenseList.appendChild(row);
-        });
+confirmDeleteButton.addEventListener("click", () => {
+    if (expenseIndexToDelete === null) {
+        deleteExpenseDialog.close();
+        return;
     }
 
-    expenseForm.addEventListener("submit", (event) => {
-        event.preventDefault();
+    const indexToDelete = expenseIndexToDelete;
+    expenseIndexToDelete = null;
+    deleteExpenseDialog.close();
 
-        if (expenseCategory.value === "add-category") {
-            newCategorySection.hidden = false;
-            expenseMessage.textContent =
-                "Enter the category name and click Add Category first.";
-            newCategoryName.focus();
-            return;
-        }
-
-        expenses.push({
-            date: expenseDate.value,
-            description: expenseDescription.value.trim(),
-            amount: Number(expenseAmount.value),
-            category: expenseCategory.value
-        });
-        summaryMonthInput.value = expenseDate.value.slice(0, 7);
-        loadBudgetForSelectedMonth();
-        saveSpendData();
-        renderExpenses();
+    if (editingExpenseIndex !== null) {
+        editingExpenseIndex = null;
         expenseForm.reset();
-
+        saveExpenseButton.textContent = "Add Expense";
+        cancelEditButton.hidden = true;
         setTodayAsDefaultDate();
-        expenseMessage.textContent = "Expense added.";
-    });
+        showStatus(expenseMessage, "", "info");
+    }
 
+    expenses.splice(indexToDelete, 1);
+    saveSpendData();
+    renderExpenses();
+
+    showStatus(deleteExpenseMessage, "Expense deleted.", "success");
+});
+    expenseForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    if (expenseCategory.value === "add-category") {
+        newCategorySection.hidden = false;
+        showStatus(
+            categoryMessage,
+            "Enter the category name and click Add Category first.",
+            "info"
+        );
+        newCategoryName.focus();
+        return;
+    }
+
+    const expenseDetails = {
+        date: expenseDate.value,
+        description: expenseDescription.value.trim(),
+        amount: Number(expenseAmount.value),
+        category: expenseCategory.value
+    };
+
+    const isEditing = editingExpenseIndex !== null;
+
+    if (isEditing) {
+        expenses[editingExpenseIndex] = expenseDetails;
+    } else {
+        expenses.push(expenseDetails);
+    }
+
+    summaryMonthInput.value = expenseDate.value.slice(0, 7);
+    loadBudgetForSelectedMonth();
+    saveSpendData();
+    renderExpenses();
+    expenseForm.reset();
+
+    editingExpenseIndex = null;
+    saveExpenseButton.textContent = "Add Expense";
+    cancelEditButton.hidden = true;
+    setTodayAsDefaultDate();
+
+    const message = isEditing
+        ? "Expense updated."
+        : "Expense added. Click ‘Expense List’ to view it.";
+
+    showStatus(expenseMessage, message, "success");
+});
+    cancelEditButton.addEventListener("click", () => {
+    editingExpenseIndex = null;
+    expenseForm.reset();
+    saveExpenseButton.textContent = "Add Expense";
+    cancelEditButton.hidden = true;
+    setTodayAsDefaultDate();
+    showStatus(expenseMessage, "", "info");
+});
     clearButton.addEventListener("click", () => {
         expenses.length = 0;
+        editingExpenseIndex = null;
+        expenseForm.reset();
+        saveExpenseButton.textContent = "Add Expense";
+        cancelEditButton.hidden = true;
+        setTodayAsDefaultDate();
         saveSpendData();
         renderExpenses();
-        expenseMessage.textContent = "Expenses cleared.";
+        showStatus(expenseMessage, "", "info");
+        showStatus(clearExpensesMessage, "Expenses cleared.", "success");
     });
         exportButton.addEventListener("click", () => {
-        if (expenses.length === 0) {
-            expenseMessage.textContent = "There are no expenses to export.";
-            return;
-        }
+            showStatus(csvExportMessage, "", "info");
+            if (expenses.length === 0) {
+                showStatus(csvExportMessage, "There are no expenses to export.", "info");
+                return;
+            }
 
         const rows = [
             ["Date", "Description", "Category", "Amount (INR)"],
@@ -716,7 +899,190 @@ function clearSavingsGoal() {
         link.remove();
 
         setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
-        expenseMessage.textContent = "Expenses downloaded as a CSV file.";
+        showStatus(csvExportMessage, "Expenses downloaded as a CSV file.", "success");
+    });
+
+        monthlyReportButton.addEventListener("click", () => {
+        const selectedMonth = summaryMonthInput.value;
+        showStatus(monthlyReportMessage, "", "info");    
+        if (!selectedMonth) {
+            showStatus(monthlyReportMessage, "Please choose a month first.", "info");
+            return;
+        }
+
+        const monthExpenses = expenses.filter(
+            (expense) => expense.date.slice(0, 7) === selectedMonth
+        );
+
+        if (monthExpenses.length === 0) {
+            showStatus(
+            monthlyReportMessage,
+            "No expenses found for this month. Please add an expense for this month, then try downloading the report.",
+            "info");
+            return;
+        }
+
+        const totalSpent = monthExpenses.reduce(
+            (total, expense) => total + Number(expense.amount),
+            0
+        );
+        const budget = monthlyBudgets[selectedMonth] ?? 0;
+
+        const totalsByCategory = new Map();
+        monthExpenses.forEach((expense) => {
+            const previousTotal = totalsByCategory.get(expense.category) || 0;
+            totalsByCategory.set(
+                expense.category,
+                previousTotal + Number(expense.amount)
+            );
+        });
+
+        const rows = [
+            ["MoneyMap India - Monthly Spend Report"],
+            ["Month", selectedMonth],
+            ["Total spent (INR)", totalSpent.toFixed(2)],
+            ["Budget (INR)", Number(budget).toFixed(2)],
+            ["Budget remaining (INR)", (budget - totalSpent).toFixed(2)],
+            [],
+            ["Spending by Category"],
+            ["Category", "Amount (INR)"],
+            ...Array.from(totalsByCategory, ([category, amount]) => [
+                category,
+                amount.toFixed(2)
+            ]),
+            [],
+            ["Expenses"],
+            ["Date", "Description", "Category", "Amount (INR)"],
+            ...monthExpenses.map((expense) => [
+                expense.date,
+                expense.description,
+                expense.category,
+                Number(expense.amount).toFixed(2)
+            ])
+        ];
+
+        const csv = rows
+            .map((row) =>
+                row.map((value) => {
+                    let text = String(value ?? "");
+
+                    if (/^[=+\-@]/.test(text)) {
+                        text = "'" + text;
+                    }
+
+                    return `"${text.replace(/"/g, '""')}"`;
+                }).join(",")
+            )
+            .join("\r\n");
+
+        const blob = new Blob(["\uFEFF", csv], {
+            type: "text/csv;charset=utf-8"
+        });
+        const downloadUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = downloadUrl;
+        link.download = `moneymap-monthly-report-${selectedMonth}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+        showStatus(monthlyReportMessage, "Monthly report downloaded as a CSV file.", "success");
+    });
+
+        customReportButton.addEventListener("click", () => {
+        const startDate = customReportStartInput.value;
+        const endDate = customReportEndInput.value;
+        showStatus(customReportMessage, "", "info");    
+        if (!startDate || !endDate) {
+            showStatus(customReportMessage, "Please choose both a start date and an end date.", "info");
+            return;
+        }
+
+        if (startDate > endDate) {
+            showStatus(customReportMessage, "The start date must be on or before the end date.", "info");
+            return;
+        }
+
+        const periodExpenses = expenses
+        .filter(
+        (expense) =>
+            expense.date >= startDate && expense.date <= endDate
+        )
+        .sort((first, second) => first.date.localeCompare(second.date));
+
+        if (periodExpenses.length === 0) {
+            showStatus(customReportMessage, "There are no expenses in the selected date range.", "info");
+            return;
+        }
+
+        const totalSpent = periodExpenses.reduce(
+            (total, expense) => total + Number(expense.amount),
+            0
+        );
+
+        const totalsByCategory = new Map();
+        periodExpenses.forEach((expense) => {
+            const previousTotal = totalsByCategory.get(expense.category) || 0;
+            totalsByCategory.set(
+                expense.category,
+                previousTotal + Number(expense.amount)
+            );
+        });
+
+        const rows = [
+            ["MoneyMap India - Date Range Spend Report"],
+            ["Start date", startDate],
+            ["End date", endDate],
+            ["Total spent (INR)", totalSpent.toFixed(2)],
+            [],
+            ["Spending by Category"],
+            ["Category", "Amount (INR)"],
+            ...Array.from(totalsByCategory, ([category, amount]) => [
+                category,
+                amount.toFixed(2)
+            ]),
+            [],
+            ["Expenses"],
+            ["Date", "Description", "Category", "Amount (INR)"],
+            ...periodExpenses.map((expense) => [
+                expense.date,
+                expense.description,
+                expense.category,
+                Number(expense.amount).toFixed(2)
+            ])
+        ];
+
+        const csv = rows
+            .map((row) =>
+                row.map((value) => {
+                    let text = String(value ?? "");
+
+                    if (/^[=+\-@]/.test(text)) {
+                        text = "'" + text;
+                    }
+
+                    return `"${text.replace(/"/g, '""')}"`;
+                }).join(",")
+            )
+            .join("\r\n");
+
+        const blob = new Blob(["\uFEFF", csv], {
+            type: "text/csv;charset=utf-8"
+        });
+        const downloadUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = downloadUrl;
+        link.download =
+            `moneymap-date-range-report-${startDate}-to-${endDate}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+        showStatus(customReportMessage, "Date range report downloaded as a CSV file.", "success");
     });
 
     saveBudgetButton.addEventListener("click", () => {
@@ -724,13 +1090,13 @@ function clearSavingsGoal() {
         const budget = Number(budgetText);
 
         if (budgetText === "" || !Number.isFinite(budget) || budget < 0) {
-            expenseMessage.textContent = "Please enter a valid monthly budget.";
+            showStatus(budgetMessage, "Please enter a valid monthly budget.", "info");
             return;
         }
         monthlyBudgets[summaryMonthInput.value] = budget;
         saveSpendData();
         renderSummary();
-        expenseMessage.textContent = "Budget applied to the summary.";
+        showStatus(budgetMessage, "Budget applied to the summary.", "success");
     });
         summaryMonthInput.addEventListener("change", () => {
         loadBudgetForSelectedMonth();
@@ -741,7 +1107,10 @@ function clearSavingsGoal() {
         newCategorySection.hidden = !addingCategory;
 
         if (addingCategory) {
-            expenseMessage.textContent = "Enter the new category name below.";
+            showStatus(
+            categoryMessage,
+            "Enter the new category name in the box above, then click Add Category.",
+            "info");
             newCategoryName.focus();
         }
     });
@@ -749,7 +1118,7 @@ function clearSavingsGoal() {
         const categoryName = newCategoryName.value.trim();
 
         if (categoryName === "") {
-            expenseMessage.textContent = "Enter a category name first.";
+            showStatus(categoryMessage, "Enter a category name first.", "info");
             newCategoryName.focus();
             return;
         }
@@ -760,7 +1129,7 @@ function clearSavingsGoal() {
         );
 
         if (alreadyExists) {
-            expenseMessage.textContent = "That category already exists.";
+            showStatus(categoryMessage, "That category already exists.", "info");
             newCategoryName.focus();
             return;
         }
@@ -777,8 +1146,10 @@ function clearSavingsGoal() {
         expenseCategory.value = categoryName;
         newCategoryName.value = "";
         newCategorySection.hidden = true;
-        expenseMessage.textContent =
-            "Category added. Now enter the description and amount, then click Add Expense.";
+        showStatus(
+        categoryMessage,
+        "Category added. Now enter the description and amount, then click Add Expense.",
+        "success");
     });
     setTodayAsDefaultDate();
     renderExpenses();
