@@ -401,6 +401,12 @@ function clearSavingsGoal() {
     const confirmDeleteButton =
     document.getElementById("confirmDeleteButton");
     const clearButton = document.getElementById("clearExpensesButton");
+    const clearExpensesDialog =
+    document.getElementById("clearExpensesDialog");
+    const cancelClearExpensesButton =
+    document.getElementById("cancelClearExpensesButton");
+    const confirmClearExpensesButton =
+    document.getElementById("confirmClearExpensesButton");
     const exportButton = document.getElementById("exportExpensesButton");
     const csvExportMessage =
     document.getElementById("csvExportMessage");
@@ -843,18 +849,28 @@ confirmDeleteButton.addEventListener("click", () => {
     setTodayAsDefaultDate();
     showStatus(expenseMessage, "", "info");
 });
+    cancelClearExpensesButton.addEventListener("click", () => {
+    clearExpensesDialog.close();
+});
+
+    confirmClearExpensesButton.addEventListener("click", () => {
+    clearExpensesDialog.close();
+
+    expenses.length = 0;
+    editingExpenseIndex = null;
+    expenseForm.reset();
+    saveExpenseButton.textContent = "Add Expense";
+    cancelEditButton.hidden = true;
+    setTodayAsDefaultDate();
+    saveSpendData();
+    renderExpenses();
+
+    showStatus(expenseMessage, "", "info");
+    showStatus(clearExpensesMessage, "Expenses cleared.", "success");
+});
     clearButton.addEventListener("click", () => {
-        expenses.length = 0;
-        editingExpenseIndex = null;
-        expenseForm.reset();
-        saveExpenseButton.textContent = "Add Expense";
-        cancelEditButton.hidden = true;
-        setTodayAsDefaultDate();
-        saveSpendData();
-        renderExpenses();
-        showStatus(expenseMessage, "", "info");
-        showStatus(clearExpensesMessage, "Expenses cleared.", "success");
-    });
+    clearExpensesDialog.showModal();
+});
         exportButton.addEventListener("click", () => {
             showStatus(csvExportMessage, "", "info");
             if (expenses.length === 0) {

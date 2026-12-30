@@ -179,10 +179,21 @@
     <p id="deleteExpenseDialogMessage"></p>
 
     <div class="dialog-actions">
-        <button type="button" id="cancelDeleteButton">No</button>
         <button type="button" id="confirmDeleteButton">Yes</button>
+        <button type="button" id="cancelDeleteButton">No</button>       
     </div>
     </dialog>
+    <dialog id="clearExpensesDialog" aria-labelledby="clearExpensesDialogTitle">
+    <h2 id="clearExpensesDialogTitle">
+        Please confirm that you want to clear all expenses?
+    </h2>
+    <p>This will permanently remove all saved expenses.</p>
+
+    <div class="dialog-actions">
+        <button type="button" id="confirmClearExpensesButton">Yes</button>
+        <button type="button" id="cancelClearExpensesButton">No</button>
+    </div>
+</dialog>
 </main>
 
 <footer class="site-footer">
