@@ -407,6 +407,14 @@ function clearSavingsGoal() {
     document.getElementById("cancelClearExpensesButton");
     const confirmClearExpensesButton =
     document.getElementById("confirmClearExpensesButton");
+    const deleteSavedReportDialog =
+    document.getElementById("deleteSavedReportDialog");
+    const deleteSavedReportDialogMessage =
+        document.getElementById("deleteSavedReportDialogMessage");
+    const cancelDeleteSavedReportButton =
+        document.getElementById("cancelDeleteSavedReportButton");
+    const confirmDeleteSavedReportButton =
+    document.getElementById("confirmDeleteSavedReportButton");
     const exportButton = document.getElementById("exportExpensesButton");
     const csvExportMessage =
     document.getElementById("csvExportMessage");
@@ -422,6 +430,26 @@ function clearSavingsGoal() {
     document.getElementById("exportCustomReportButton");
     const customReportMessage =
     document.getElementById("customReportMessage");
+    const monthlyReportNameInput =
+    document.getElementById("monthlyReportName");
+    const saveMonthlyReportButton =
+        document.getElementById("saveMonthlyReportButton");
+    const saveMonthlyReportMessage =
+        document.getElementById("saveMonthlyReportMessage");
+
+    const dateRangeReportNameInput =
+        document.getElementById("dateRangeReportName");
+    const saveDateRangeReportButton =
+        document.getElementById("saveDateRangeReportButton");
+    const saveDateRangeReportMessage =
+        document.getElementById("saveDateRangeReportMessage");
+
+    const savedReportsList =
+        document.getElementById("savedReportsList");
+    const savedReportMessage =
+    document.getElementById("savedReportMessage");    
+    const savedReportDetails =
+        document.getElementById("savedReportDetails");
     function showStatus(messageElement, text, type = "info") {
     messageElement.textContent = text;
     messageElement.classList.remove("message-success", "message-info");
@@ -459,7 +487,8 @@ function clearSavingsGoal() {
         "monthlySummaryPanel",
         "categoryBreakdownPanel",
         "expenseListPanel",
-        "customReportPanel"
+        "customReportPanel",
+        "savedReportsPanel"
     ];
 
     function showSpendView(selectedPanelId) {
@@ -512,7 +541,10 @@ function clearSavingsGoal() {
     const expenses = Array.isArray(savedSpendData.expenses)
         ? savedSpendData.expenses
         : [];
-
+    const savedReports = Array.isArray(savedSpendData.savedReports)
+        ? savedSpendData.savedReports
+        : [];
+    let savedReportIdToDelete = null;    
     let editingExpenseIndex = null; 
     let expenseIndexToDelete = null;   
 
@@ -574,7 +606,8 @@ function clearSavingsGoal() {
         const dataToSave = {
             expenses: expenses,
             customCategories: customCategories,
-            monthlyBudgets: monthlyBudgets
+            monthlyBudgets: monthlyBudgets,
+            savedReports: savedReports
         };
 
         try {
@@ -583,7 +616,171 @@ function clearSavingsGoal() {
             showStatus(expenseMessage, "The browser could not save this data.", "info");
         }
     }
+    function renderSavedReports() {
+    savedReportsList.replaceChildren();
 
+    if (savedReports.length === 0) {
+        const emptyMessage = document.createElement("p");
+        emptyMessage.textContent = "No reports saved yet.";
+        savedReportsList.appendChild(emptyMessage);
+        return;
+    }
+
+    savedReports.forEach((report) => {
+        const reportItem = document.createElement("article");
+        const reportTitle = document.createElement("h3");
+        const reportInfo = document.createElement("p");
+        const openButton = document.createElement("button");
+        const deleteButton = document.createElement("button");
+
+        reportTitle.textContent = report.name;
+        reportInfo.textContent =
+            `${report.type === "monthly" ? "Monthly report" : "Date range report"} — ${report.period}`;
+
+        openButton.type = "button";
+        openButton.textContent = "Open report";
+        openButton.addEventListener("click", () => {
+            showSavedReportDetails(report);
+        });
+
+        deleteButton.type = "button";
+        deleteButton.textContent = "Delete report";
+        deleteButton.addEventListener("click", () => {
+            showStatus(savedReportMessage, "", "info")
+            savedReportIdToDelete = report.id;
+            deleteSavedReportDialogMessage.textContent = report.name;
+            deleteSavedReportDialog.showModal();
+        });
+
+        reportItem.append(
+            reportTitle,
+            reportInfo,
+            openButton,
+            deleteButton
+        );
+        savedReportsList.appendChild(reportItem);
+    });
+}
+
+cancelDeleteSavedReportButton.addEventListener("click", () => {
+    savedReportIdToDelete = null;
+    deleteSavedReportDialog.close();
+});
+
+confirmDeleteSavedReportButton.addEventListener("click", () => {
+    showStatus(savedReportMessage, "", "info");
+    if (savedReportIdToDelete === null) {
+        deleteSavedReportDialog.close();
+        return;
+    }
+
+    const reportIndex = savedReports.findIndex(
+        (report) => report.id === savedReportIdToDelete
+    );
+
+    if (reportIndex !== -1) {
+        savedReports.splice(reportIndex, 1);
+        saveSpendData();
+        renderSavedReports();
+        showStatus(savedReportMessage, "Saved report deleted.", "success");
+    }
+
+    savedReportIdToDelete = null;
+    savedReportDetails.replaceChildren();
+    savedReportDetails.hidden = true;
+    deleteSavedReportDialog.close();
+});
+
+function showSavedReportDetails(report) {
+    savedReportDetails.replaceChildren();
+    savedReportDetails.hidden = false;
+
+    const heading = document.createElement("h3");
+    heading.textContent = report.name;
+
+    const period = document.createElement("p");
+    period.textContent = `Period: ${report.period}`;
+
+    const total = document.createElement("p");
+    total.textContent = `Total spent: ${formatCurrency(report.totalSpent)}`;
+
+    const categoryHeading = document.createElement("h4");
+    categoryHeading.textContent = "Spending by Category";
+
+    const categoryList = document.createElement("ul");
+    const totalsByCategory = new Map();
+
+    report.expenses.forEach((expense) => {
+        const previousTotal = totalsByCategory.get(expense.category) || 0;
+        totalsByCategory.set(
+            expense.category,
+            previousTotal + Number(expense.amount)
+        );
+    });
+
+    totalsByCategory.forEach((amount, category) => {
+        const item = document.createElement("li");
+        item.textContent = `${category}: ${formatCurrency(amount)}`;
+        categoryList.appendChild(item);
+    });
+
+    const expenseHeading = document.createElement("h4");
+    expenseHeading.textContent = "Expenses";
+
+    const table = document.createElement("table");
+    const headerRow = document.createElement("tr");
+
+    ["Date", "Description", "Category", "Amount"].forEach((label) => {
+        const cell = document.createElement("th");
+        cell.scope = "col";
+        cell.textContent = label;
+        headerRow.appendChild(cell);
+    });
+
+    const tableHead = document.createElement("thead");
+    tableHead.appendChild(headerRow);
+
+    const tableBody = document.createElement("tbody");
+
+    report.expenses.forEach((expense) => {
+        const row = document.createElement("tr");
+
+        [
+            expense.date,
+            expense.description,
+            expense.category,
+            formatCurrency(Number(expense.amount))
+        ].forEach((value) => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        tableBody.appendChild(row);
+    });
+
+    table.append(tableHead, tableBody);
+
+    const closeButton = document.createElement("button");
+    closeButton.type = "button";
+    closeButton.textContent = "Close report";
+    closeButton.addEventListener("click", () => {
+        savedReportDetails.hidden = true;
+        savedReportDetails.replaceChildren();
+    });
+
+    savedReportDetails.append(
+        heading,
+        period,
+        total,
+        categoryHeading,
+        categoryList,
+        expenseHeading,
+        table,
+        closeButton
+    );
+}
+    renderSavedReports();
     function setTodayAsDefaultDate() {
         const today = new Date();
         const year = today.getFullYear();
@@ -1006,7 +1203,62 @@ confirmDeleteButton.addEventListener("click", () => {
         setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
         showStatus(monthlyReportMessage, "Monthly report downloaded as a CSV file.", "success");
     });
+        saveMonthlyReportButton.addEventListener("click", () => {
+    showStatus(saveMonthlyReportMessage, "", "info");
 
+    const selectedMonth = summaryMonthInput.value;
+    const reportName = monthlyReportNameInput.value.trim();
+
+    if (!selectedMonth) {
+        showStatus(saveMonthlyReportMessage, "Please choose a month first.", "info");
+        return;
+    }
+
+    if (!reportName) {
+        showStatus(saveMonthlyReportMessage, "Please enter a name for this report.", "info");
+        monthlyReportNameInput.focus();
+        return;
+    }
+
+    const monthExpenses = expenses.filter(
+        (expense) => expense.date.slice(0, 7) === selectedMonth
+    );
+
+    if (monthExpenses.length === 0) {
+        showStatus(
+            saveMonthlyReportMessage,
+            "There are no expenses for this month to save.",
+            "info"
+        );
+        return;
+    }
+
+    const totalSpent = monthExpenses.reduce(
+        (total, expense) => total + Number(expense.amount),
+        0
+    );
+
+    savedReports.push({
+        id: `${Date.now()}`,
+        name: reportName,
+        type: "monthly",
+        period: selectedMonth,
+        createdAt: new Date().toISOString(),
+        totalSpent: totalSpent,
+        budget: monthlyBudgets[selectedMonth] ?? 0,
+        expenses: monthExpenses.map((expense) => ({ ...expense }))
+    });
+
+        saveSpendData();
+        renderSavedReports();
+        monthlyReportNameInput.value = "";
+
+        showStatus(
+        saveMonthlyReportMessage,
+        "Monthly report saved. Open Saved Reports to see it.",
+        "success"
+    );
+});
         customReportButton.addEventListener("click", () => {
         const startDate = customReportStartInput.value;
         const endDate = customReportEndInput.value;
@@ -1100,8 +1352,83 @@ confirmDeleteButton.addEventListener("click", () => {
         setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
         showStatus(customReportMessage, "Date range report downloaded as a CSV file.", "success");
     });
+        saveDateRangeReportButton.addEventListener("click", () => {
+    showStatus(saveDateRangeReportMessage, "", "info");
 
-    saveBudgetButton.addEventListener("click", () => {
+    const startDate = customReportStartInput.value;
+    const endDate = customReportEndInput.value;
+    const reportName = dateRangeReportNameInput.value.trim();
+
+    if (!startDate || !endDate) {
+        showStatus(
+            saveDateRangeReportMessage,
+            "Please choose both a start date and an end date.",
+            "info"
+        );
+        return;
+    }
+
+    if (startDate > endDate) {
+        showStatus(
+            saveDateRangeReportMessage,
+            "The start date must be on or before the end date.",
+            "info"
+        );
+        return;
+    }
+
+    if (!reportName) {
+        showStatus(
+            saveDateRangeReportMessage,
+            "Please enter a name for this report.",
+            "info"
+        );
+        dateRangeReportNameInput.focus();
+        return;
+    }
+
+    const periodExpenses = expenses
+        .filter(
+            (expense) =>
+                expense.date >= startDate && expense.date <= endDate
+        )
+        .sort((first, second) => first.date.localeCompare(second.date));
+
+    if (periodExpenses.length === 0) {
+        showStatus(
+            saveDateRangeReportMessage,
+            "There are no expenses in this date range to save.",
+            "info"
+        );
+        return;
+    }
+
+    const totalSpent = periodExpenses.reduce(
+        (total, expense) => total + Number(expense.amount),
+        0
+    );
+
+    savedReports.push({
+        id: `${Date.now()}`,
+        name: reportName,
+        type: "date-range",
+        period: `${startDate} to ${endDate}`,
+        createdAt: new Date().toISOString(),
+        totalSpent: totalSpent,
+        expenses: periodExpenses.map((expense) => ({ ...expense }))
+    });
+
+        saveSpendData();
+        renderSavedReports();
+        dateRangeReportNameInput.value = "";
+
+        showStatus(
+        saveDateRangeReportMessage,
+        "Date range report saved. Open Saved Reports to see it.",
+        "success"
+    );
+});
+        saveBudgetButton.addEventListener("click", () => {
         const budgetText = monthlyBudgetInput.value.trim();
         const budget = Number(budgetText);
 

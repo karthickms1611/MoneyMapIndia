@@ -243,6 +243,17 @@ nav a.active {
     text-align: left;
 }
 
+#savedReportDetails ul {
+    display: table;
+    margin: 18px auto;
+    padding-left: 24px;
+    text-align: left;
+}
+
+#savedReportsList article button + button {
+    margin-left: 10px;
+}
+
 .category-breakdown-item {
     margin: 0 0 16px;
 }
@@ -402,6 +413,52 @@ td {
 
 #confirmDeleteButton:hover, #confirmClearExpensesButton:hover {
     background-color: #8f1c13;
+}
+
+#deleteSavedReportDialog {
+    width: min(460px, calc(100vw - 36px));
+    padding: 26px;
+    border: none;
+    border-radius: 16px;
+    color: #173f68;
+    box-shadow: 0 18px 50px rgba(20, 40, 65, 0.28);
+}
+
+#deleteSavedReportDialog::backdrop {
+    background: rgba(18, 38, 60, 0.58);
+}
+
+#deleteSavedReportDialog h2 {
+    margin: 0 0 14px;
+    color: #173f68;
+}
+
+#deleteSavedReportDialogMessage {
+    margin: 0 0 22px;
+}
+
+#cancelDeleteSavedReportButton {
+    background-color: #e5edf5;
+    color: #173f68;
+}
+
+#confirmDeleteSavedReportButton {
+    background-color: #b42318;
+    color: white;
+}
+
+#cancelDeleteSavedReportButton:hover {
+    background-color: #cedce9;
+}
+
+#confirmDeleteSavedReportButton:hover {
+    background-color: #8f1c13;
+}
+
+@media (max-width: 480px) {
+    #deleteSavedReportDialog {
+        padding: 20px;
+    }
 }
 
 @media (max-width: 480px) {
